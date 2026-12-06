@@ -205,3 +205,10 @@ substitutions:
               ]
             }
             outputs = [ "{{bundle_resources_dir}}/app.icns" ]
+
+  - description: Let macOS startup detect Chromium's explicit mock Keychain switch.
+    regex:
+      re_pattern: '(target\(_dll_target_type, "chrome_dll"\)\s*\{[\s\S]*?deps = \[)'
+      replace: |-
+        \1
+              "//components/os_crypt/common:switches",
