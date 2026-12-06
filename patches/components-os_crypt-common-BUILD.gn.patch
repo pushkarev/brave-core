@@ -1,0 +1,12 @@
+diff --git a/components/os_crypt/common/BUILD.gn b/components/os_crypt/common/BUILD.gn
+index 10db0687101b69542f9dd33592d0655c7343e3c8..a3c083246cfe95c680c25553132b10051f379d62 100644
+--- a/components/os_crypt/common/BUILD.gn
++++ b/components/os_crypt/common/BUILD.gn
+@@ -23,6 +23,7 @@ if (is_apple) {
+       "keychain_password_mac.mm",
+     ]
+     deps = [
++      ":switches",
+       "//base",
+       "//build:branding_buildflags",
+       "//crypto",

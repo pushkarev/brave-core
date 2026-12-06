@@ -11,6 +11,7 @@
 #include <string_view>
 
 #include "base/base_switches.h"
+#include "base/command_line.h"
 #include "base/files/file_util.h"
 #include "base/lazy_instance.h"
 #include "base/logging.h"
@@ -41,6 +42,10 @@
 #include "content/public/common/content_switches.h"
 #include "google_apis/gaia/gaia_switches.h"
 #include "services/network/public/cpp/is_potentially_trustworthy.h"
+
+#if BUILDFLAG(IS_MAC)
+#include "components/os_crypt/common/os_crypt_switches.h"
+#endif
 
 #if BUILDFLAG(IS_LINUX)
 #include "base/linux_util.h"
@@ -143,6 +148,20 @@ void BraveMainDelegate::AppendCommandLineOptions() {
 }
 
 std::optional<int> BraveMainDelegate::BasicStartupComplete() {
+#if BUILDFLAG(IS_MAC)
+  auto* command_line = base::CommandLine::ForCurrentProcess();
+  // Growser: the mock Keychain uses different encryption keys. Give an
+  // explicit mock-Keychain launch its own profile unless one was supplied.
+  if (!command_line->HasSwitch(switches::kProcessType) &&
+      command_line->HasSwitch(os_crypt::switches::kUseMockKeychain) &&
+      !command_line->HasSwitch(switches::kUserDataDir)) {
+    base::FilePath user_data_dir;
+    if (chrome::GetDefaultUserDataDirectory(&user_data_dir)) {
+      command_line->AppendSwitchPath(switches::kUserDataDir,
+                                     user_data_dir.Append("DebugProfile"));
+    }
+  }
+#endif
   BraveMainDelegate::AppendCommandLineOptions();
   return ChromeMainDelegate::BasicStartupComplete();
 }

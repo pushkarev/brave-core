@@ -17,6 +17,7 @@
 #include "base/command_line.h"
 #include "base/strings/sys_string_conversions.h"
 #include "components/os_crypt/common/growser_keychain_migration.h"
+#include "components/os_crypt/common/os_crypt_switches.h"
 
 namespace {
 
@@ -114,6 +115,13 @@ bool MigrateKeychainItemForTest(const std::string& legacy_service,
 }
 
 void MigrateLegacyBraveKeychainItem() {
+  // Growser: the migration uses Security.framework directly. Honor the mock
+  // switch before that code can read or write the real Keychain.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+          ::os_crypt::switches::kUseMockKeychain)) {
+    return;
+  }
+
   // C++11 magic statics: exactly once per process, lazily, thread-safe.
   static const bool migrated = [] {
     // The pre-rebrand item names. The migration read of the legacy item is
